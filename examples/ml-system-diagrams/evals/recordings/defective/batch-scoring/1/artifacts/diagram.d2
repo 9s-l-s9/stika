@@ -1,0 +1,16 @@
+# hand-authored eval fixture, not agent output
+direction: right
+
+orders_db: Orders database {shape: cylinder}
+extract_job: Nightly extract job
+feature_table: Customer feature table {shape: cylinder}
+model_bucket: Model bucket {shape: cylinder}
+scoring_job: Batch scoring job
+scores_table: Propensity scores table {shape: cylinder}
+dashboard: Marketing dashboard
+
+orders_db -> extract_job: order and account rows
+extract_job -> feature_table: aggregated customer rows
+feature_table -> scoring_job: customer features for the run date
+scoring_job -> scores_table: scored rows
+scores_table -> dashboard: published propensity scores

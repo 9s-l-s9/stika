@@ -1,0 +1,1 @@
+Mapped the training job, the registry and the serving path. diagram.d2 and diagram.svg written.

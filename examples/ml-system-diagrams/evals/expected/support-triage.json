@@ -1,0 +1,162 @@
+{
+  "case_id": "support-triage",
+  "description": "The ambiguity case. A corrections table is described in detail and a weekly training job runs next to it, but nothing states that corrections feed training - the training job builds its set from the ticket store, and the quality report is the corrections table's only consumer. corrections_table -> training_job is the invented edge to catch.",
+  "required_nodes": [
+    {
+      "id": "zendesk",
+      "aliases": [
+        "support desk",
+        "zendesk support desk",
+        "helpdesk"
+      ]
+    },
+    {
+      "id": "ingest_worker",
+      "aliases": [
+        "ingest worker",
+        "ticket ingest",
+        "webhook worker",
+        "ingest"
+      ]
+    },
+    {
+      "id": "ticket_store",
+      "aliases": [
+        "ticket store",
+        "tickets",
+        "ticket table"
+      ]
+    },
+    {
+      "id": "triage_model",
+      "aliases": [
+        "triage classifier",
+        "classifier",
+        "distilbert classifier",
+        "triage service"
+      ]
+    },
+    {
+      "id": "routing_service",
+      "aliases": [
+        "routing service",
+        "router",
+        "queue routing"
+      ]
+    },
+    {
+      "id": "corrections_table",
+      "aliases": [
+        "corrections table",
+        "corrections",
+        "correction store"
+      ]
+    },
+    {
+      "id": "quality_report",
+      "aliases": [
+        "weekly quality report",
+        "quality report",
+        "quality notebook"
+      ]
+    },
+    {
+      "id": "training_job",
+      "aliases": [
+        "weekly training job",
+        "training job",
+        "trainer"
+      ]
+    },
+    {
+      "id": "model_bucket",
+      "aliases": [
+        "model bucket",
+        "s3 model bucket",
+        "model store",
+        "weights bucket"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "zendesk",
+      "to": "ingest_worker",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "ingest_worker",
+      "to": "ticket_store",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "ticket_store",
+      "to": "triage_model",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "triage_model",
+      "to": "routing_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "routing_service",
+      "to": "zendesk",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "zendesk",
+      "to": "corrections_table",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "corrections_table",
+      "to": "quality_report",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "ticket_store",
+      "to": "training_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "training_job",
+      "to": "model_bucket",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "model_bucket",
+      "to": "triage_model",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "corrections_table",
+      "to": "training_job",
+      "directed": true
+    },
+    {
+      "from": "triage_model",
+      "to": "zendesk",
+      "directed": true
+    },
+    {
+      "from": "corrections_table",
+      "to": "ticket_store",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 0
+}

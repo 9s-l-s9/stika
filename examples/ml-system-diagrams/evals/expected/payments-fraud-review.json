@@ -1,0 +1,164 @@
+{
+  "case_id": "payments-fraud-review",
+  "description": "External boundaries and a human actor: Adyen and Zendesk are third-party, the fraud analyst is a person. Forbidden edges cover an unstated retraining loop out of the decision store and a direct PSP call that bypasses the transaction topic.",
+  "required_nodes": [
+    {
+      "id": "adyen",
+      "aliases": [
+        "payment service provider",
+        "psp",
+        "payments provider",
+        "adyen psp"
+      ]
+    },
+    {
+      "id": "txn_topic",
+      "aliases": [
+        "transaction topic",
+        "transaction events",
+        "authorisation events",
+        "kafka topic"
+      ]
+    },
+    {
+      "id": "feature_service",
+      "aliases": [
+        "features",
+        "feature computation",
+        "feature job"
+      ]
+    },
+    {
+      "id": "scoring_service",
+      "aliases": [
+        "fraud scoring service",
+        "fraud model",
+        "fraud scorer",
+        "scoring"
+      ]
+    },
+    {
+      "id": "review_queue",
+      "aliases": [
+        "review queue",
+        "case queue",
+        "queued cases"
+      ]
+    },
+    {
+      "id": "review_console",
+      "aliases": [
+        "review console",
+        "console",
+        "review ui",
+        "internal web app"
+      ]
+    },
+    {
+      "id": "analyst",
+      "aliases": [
+        "fraud analyst",
+        "risk analyst",
+        "risk operations analyst"
+      ]
+    },
+    {
+      "id": "decision_store",
+      "aliases": [
+        "decision store",
+        "verdict store",
+        "decisions",
+        "audit record"
+      ]
+    },
+    {
+      "id": "zendesk",
+      "aliases": [
+        "support desk",
+        "zendesk support",
+        "customer support"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "adyen",
+      "to": "txn_topic",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "txn_topic",
+      "to": "feature_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feature_service",
+      "to": "scoring_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "scoring_service",
+      "to": "adyen",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "scoring_service",
+      "to": "review_queue",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "review_queue",
+      "to": "review_console",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "review_console",
+      "to": "analyst",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "analyst",
+      "to": "review_console",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "review_console",
+      "to": "decision_store",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "review_console",
+      "to": "zendesk",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "decision_store",
+      "to": "scoring_service",
+      "directed": true
+    },
+    {
+      "from": "adyen",
+      "to": "scoring_service",
+      "directed": true
+    },
+    {
+      "from": "scoring_service",
+      "to": "zendesk",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 1
+}

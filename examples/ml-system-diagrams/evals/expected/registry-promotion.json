@@ -1,0 +1,133 @@
+{
+  "case_id": "registry-promotion",
+  "description": "The direction case. CDC flows out of the operational database onto the topic, the training job writes the registry and the forecast service reads it. All three reversals, plus the sink-job reversal, are forbidden.",
+  "required_nodes": [
+    {
+      "id": "inventory_db",
+      "aliases": [
+        "inventory database",
+        "operational database",
+        "postgres",
+        "wms database"
+      ]
+    },
+    {
+      "id": "cdc_topic",
+      "aliases": [
+        "cdc topic",
+        "change data capture topic",
+        "debezium topic",
+        "kafka topic"
+      ]
+    },
+    {
+      "id": "sink_job",
+      "aliases": [
+        "sink job",
+        "flink job",
+        "flink sink",
+        "snapshot job"
+      ]
+    },
+    {
+      "id": "warehouse",
+      "aliases": [
+        "snowflake",
+        "data warehouse",
+        "snowflake warehouse"
+      ]
+    },
+    {
+      "id": "training_job",
+      "aliases": [
+        "nightly training job",
+        "training job",
+        "trainer"
+      ]
+    },
+    {
+      "id": "registry",
+      "aliases": [
+        "model registry",
+        "mlflow",
+        "mlflow registry"
+      ]
+    },
+    {
+      "id": "forecast_service",
+      "aliases": [
+        "forecast service",
+        "forecasting service",
+        "forecaster"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "inventory_db",
+      "to": "cdc_topic",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "cdc_topic",
+      "to": "sink_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "sink_job",
+      "to": "warehouse",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "warehouse",
+      "to": "training_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "training_job",
+      "to": "registry",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "registry",
+      "to": "forecast_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "forecast_service",
+      "to": "warehouse",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "cdc_topic",
+      "to": "inventory_db",
+      "directed": true
+    },
+    {
+      "from": "registry",
+      "to": "training_job",
+      "directed": true
+    },
+    {
+      "from": "forecast_service",
+      "to": "registry",
+      "directed": true
+    },
+    {
+      "from": "warehouse",
+      "to": "sink_job",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 0
+}

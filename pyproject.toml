@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "stika"
+version = "0.1.0"
+description = "Reproducible engineering and evaluation for Agent Skills"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "GPL-3.0-or-later" }
+authors = [{ name = "Stika contributors" }]
+dependencies = [
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+mlflow = ["mlflow>=2.20"]
+
+[project.scripts]
+stika = "stika.cli:main"
+stika-harness-fixture = "stika.adapters.fixture:main"
+stika-harness-codex = "stika.adapters.codex:main"
+stika-harness-skill-snapshot = "stika.adapters.skill_snapshot:main"
+stika-harness-replay = "stika.adapters.replay:main"
+stika-harness-claude = "stika.adapters.claude:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stika"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,300 @@
+{
+  "case_id": "feed-ranking",
+  "description": "Sixteen-node feed ranking system with an offline training plane and an online serving plane as containers. Container-qualified keys such as online.ranking_service still match by last dot-segment. Forbidden edges cover training bypasses of the feature stores, the evaluation step and the plane boundary.",
+  "required_nodes": [
+    {
+      "id": "mobile_client",
+      "aliases": [
+        "mobile client",
+        "mobile app",
+        "client app"
+      ]
+    },
+    {
+      "id": "engagement_topic",
+      "aliases": [
+        "engagement topic",
+        "engagement events",
+        "kafka topic",
+        "event topic"
+      ]
+    },
+    {
+      "id": "streaming_feature_job",
+      "aliases": [
+        "streaming feature job",
+        "flink job",
+        "streaming features",
+        "streaming job"
+      ]
+    },
+    {
+      "id": "feed_api",
+      "aliases": [
+        "feed api",
+        "feed service",
+        "home feed api"
+      ]
+    },
+    {
+      "id": "item_index",
+      "aliases": [
+        "item index",
+        "elasticsearch index",
+        "listing index",
+        "elasticsearch"
+      ]
+    },
+    {
+      "id": "candidate_generator",
+      "aliases": [
+        "candidate generator",
+        "candidate generation",
+        "candidate gen"
+      ]
+    },
+    {
+      "id": "online_feature_store",
+      "aliases": [
+        "online feature store",
+        "online features",
+        "redis",
+        "redis feature store"
+      ]
+    },
+    {
+      "id": "ranking_service",
+      "aliases": [
+        "ranking service",
+        "ranker service",
+        "ranker"
+      ]
+    },
+    {
+      "id": "event_lake",
+      "aliases": [
+        "event lake",
+        "iceberg tables",
+        "data lake",
+        "s3 event lake"
+      ]
+    },
+    {
+      "id": "label_job",
+      "aliases": [
+        "label job",
+        "engagement label job",
+        "labelling job"
+      ]
+    },
+    {
+      "id": "training_set",
+      "aliases": [
+        "training set table",
+        "training set",
+        "labelled examples"
+      ]
+    },
+    {
+      "id": "feature_backfill",
+      "aliases": [
+        "feature backfill job",
+        "feature backfill",
+        "backfill job",
+        "backfill"
+      ]
+    },
+    {
+      "id": "offline_feature_store",
+      "aliases": [
+        "offline feature store",
+        "offline features",
+        "iceberg feature table",
+        "offline store"
+      ]
+    },
+    {
+      "id": "ranker_training",
+      "aliases": [
+        "ranker training job",
+        "training job",
+        "ranker trainer"
+      ]
+    },
+    {
+      "id": "offline_eval",
+      "aliases": [
+        "offline evaluation job",
+        "offline eval",
+        "evaluation job",
+        "offline evaluation"
+      ]
+    },
+    {
+      "id": "registry",
+      "aliases": [
+        "model registry",
+        "mlflow",
+        "mlflow registry"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "mobile_client",
+      "to": "feed_api",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feed_api",
+      "to": "candidate_generator",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "item_index",
+      "to": "candidate_generator",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "candidate_generator",
+      "to": "ranking_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "online_feature_store",
+      "to": "ranking_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "registry",
+      "to": "ranking_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "ranking_service",
+      "to": "feed_api",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feed_api",
+      "to": "mobile_client",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feed_api",
+      "to": "engagement_topic",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "mobile_client",
+      "to": "engagement_topic",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "engagement_topic",
+      "to": "streaming_feature_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "streaming_feature_job",
+      "to": "online_feature_store",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "engagement_topic",
+      "to": "event_lake",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "event_lake",
+      "to": "label_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "label_job",
+      "to": "training_set",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "event_lake",
+      "to": "feature_backfill",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feature_backfill",
+      "to": "offline_feature_store",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "offline_feature_store",
+      "to": "ranker_training",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "training_set",
+      "to": "ranker_training",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "ranker_training",
+      "to": "offline_eval",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "training_set",
+      "to": "offline_eval",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "offline_eval",
+      "to": "registry",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "event_lake",
+      "to": "ranker_training",
+      "directed": true
+    },
+    {
+      "from": "ranker_training",
+      "to": "registry",
+      "directed": true
+    },
+    {
+      "from": "online_feature_store",
+      "to": "ranker_training",
+      "directed": true
+    },
+    {
+      "from": "offline_feature_store",
+      "to": "ranking_service",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 0
+}

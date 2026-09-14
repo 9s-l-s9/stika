@@ -1,0 +1,185 @@
+{
+  "case_id": "drift-watch",
+  "description": "The cycle case. Drift measurement feeds a retraining trigger whose output returns to the scoring service via the registry, and to the reference distribution store the next drift run reads. Forbidden edges cover the shortcuts agents draw to straighten the loop.",
+  "required_nodes": [
+    {
+      "id": "scoring_service",
+      "aliases": [
+        "credit limit scoring service",
+        "scoring api",
+        "credit limit service",
+        "scorer"
+      ]
+    },
+    {
+      "id": "prediction_log",
+      "aliases": [
+        "prediction log",
+        "predictions",
+        "prediction store"
+      ]
+    },
+    {
+      "id": "outcomes_table",
+      "aliases": [
+        "repayment outcomes table",
+        "repayment outcomes",
+        "outcomes",
+        "outcome table"
+      ]
+    },
+    {
+      "id": "reference_store",
+      "aliases": [
+        "reference distribution store",
+        "reference distributions",
+        "baseline distributions",
+        "reference store"
+      ]
+    },
+    {
+      "id": "drift_job",
+      "aliases": [
+        "daily drift job",
+        "drift job",
+        "drift detection job",
+        "drift monitor"
+      ]
+    },
+    {
+      "id": "drift_metrics",
+      "aliases": [
+        "drift metrics table",
+        "drift metrics",
+        "metrics table",
+        "psi table"
+      ]
+    },
+    {
+      "id": "pagerduty",
+      "aliases": [
+        "alerting",
+        "pagerduty alerting",
+        "alert router",
+        "on call"
+      ]
+    },
+    {
+      "id": "retrain_trigger",
+      "aliases": [
+        "retraining trigger",
+        "retrain trigger",
+        "trigger service"
+      ]
+    },
+    {
+      "id": "retraining_job",
+      "aliases": [
+        "retraining job",
+        "retrain job",
+        "training job",
+        "trainer"
+      ]
+    },
+    {
+      "id": "registry",
+      "aliases": [
+        "model registry",
+        "mlflow",
+        "mlflow registry"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "scoring_service",
+      "to": "prediction_log",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "prediction_log",
+      "to": "drift_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "reference_store",
+      "to": "drift_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "outcomes_table",
+      "to": "drift_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "drift_job",
+      "to": "drift_metrics",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "drift_metrics",
+      "to": "pagerduty",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "drift_metrics",
+      "to": "retrain_trigger",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "retrain_trigger",
+      "to": "retraining_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "retraining_job",
+      "to": "registry",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "retraining_job",
+      "to": "reference_store",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "registry",
+      "to": "scoring_service",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "drift_job",
+      "to": "scoring_service",
+      "directed": true
+    },
+    {
+      "from": "drift_job",
+      "to": "retraining_job",
+      "directed": true
+    },
+    {
+      "from": "prediction_log",
+      "to": "retraining_job",
+      "directed": true
+    },
+    {
+      "from": "scoring_service",
+      "to": "registry",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 0
+}

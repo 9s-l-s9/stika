@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e . pytest
+      - run: python -m pytest -q
+      - run: python -m compileall -q src tests examples
+
+  example-graders:
+    # The reference example's graders need the d2 renderer. They are their own
+    # job so a missing renderer cannot be mistaken for a Stika regression.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e . pytest
+      - name: Install d2
+        run: curl -fsSL https://d2lang.com/install.sh | sh -s -- --version v0.7.1
+      - run: python -m pytest -q examples/ml-system-diagrams/graders/test_graders.py

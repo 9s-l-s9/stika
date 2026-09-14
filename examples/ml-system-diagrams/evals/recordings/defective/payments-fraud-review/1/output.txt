@@ -1,0 +1,1 @@
+Diagrammed the scoring path, the review queue and the external providers. Rendered to diagram.svg.

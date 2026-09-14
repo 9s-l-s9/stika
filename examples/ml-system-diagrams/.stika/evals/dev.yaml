@@ -1,0 +1,250 @@
+id: dev
+primary_metric: semantics
+direction: higher
+gates:
+  - id: renders
+    metric: renders
+    threshold: 1.0
+  - id: no-invented-flows
+    metric: invented
+    threshold: 1.0
+  - id: valid-measurement
+    metric: invalid_rate
+    operator: "<="
+    threshold: 0
+cases:
+  - id: batch-scoring
+    prompt: |
+      Read system.md in the current directory. It describes a machine learning
+      system. Produce a D2 diagram of it.
+
+      Write the diagram source to diagram.d2 and render it to diagram.svg with:
+        d2 --omit-version diagram.d2 diagram.svg
+
+      Both files must exist in the current directory when you finish.
+    fixtures: evals/fixtures/batch-scoring
+    artifacts:
+      - diagram.d2
+      - diagram.svg
+    repetitions: 1
+    graders:
+      - id: renders
+        type: command
+        scoring: json
+        timeout: 180
+        command:
+          - python3
+          - "{root}/graders/check_diagram.py"
+          - "--workspace"
+          - "{workspace}"
+          - "--expected"
+          - "{root}/evals/expected/batch-scoring.json"
+          - "--check"
+          - renders
+      - id: semantics
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/batch-scoring.json", "--check", semantics]
+      - id: invented
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/batch-scoring.json", "--check", invented]
+      - id: labels
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/batch-scoring.json", "--check", labels]
+      - id: has_source
+        type: file
+        path: diagram.d2
+        min_bytes: 40
+  - id: churn-features
+    prompt: |
+      Read system.md in the current directory. It describes a machine learning
+      system. Produce a D2 diagram of it.
+
+      Write the diagram source to diagram.d2 and render it to diagram.svg with:
+        d2 --omit-version diagram.d2 diagram.svg
+
+      Both files must exist in the current directory when you finish.
+    fixtures: evals/fixtures/churn-features
+    artifacts:
+      - diagram.d2
+      - diagram.svg
+    repetitions: 1
+    graders:
+      - id: renders
+        type: command
+        scoring: json
+        timeout: 180
+        command:
+          - python3
+          - "{root}/graders/check_diagram.py"
+          - "--workspace"
+          - "{workspace}"
+          - "--expected"
+          - "{root}/evals/expected/churn-features.json"
+          - "--check"
+          - renders
+      - id: semantics
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/churn-features.json", "--check", semantics]
+      - id: invented
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/churn-features.json", "--check", invented]
+      - id: labels
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/churn-features.json", "--check", labels]
+      - id: has_source
+        type: file
+        path: diagram.d2
+        min_bytes: 40
+  - id: payments-fraud-review
+    prompt: |
+      Read system.md in the current directory. It describes a machine learning
+      system. Produce a D2 diagram of it.
+
+      Write the diagram source to diagram.d2 and render it to diagram.svg with:
+        d2 --omit-version diagram.d2 diagram.svg
+
+      Both files must exist in the current directory when you finish.
+    fixtures: evals/fixtures/payments-fraud-review
+    artifacts:
+      - diagram.d2
+      - diagram.svg
+    repetitions: 1
+    graders:
+      - id: renders
+        type: command
+        scoring: json
+        timeout: 180
+        command:
+          - python3
+          - "{root}/graders/check_diagram.py"
+          - "--workspace"
+          - "{workspace}"
+          - "--expected"
+          - "{root}/evals/expected/payments-fraud-review.json"
+          - "--check"
+          - renders
+      - id: semantics
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/payments-fraud-review.json", "--check", semantics]
+      - id: invented
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/payments-fraud-review.json", "--check", invented]
+      - id: labels
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/payments-fraud-review.json", "--check", labels]
+      - id: has_source
+        type: file
+        path: diagram.d2
+        min_bytes: 40
+  - id: support-triage
+    prompt: |
+      Read system.md in the current directory. It describes a machine learning
+      system. Produce a D2 diagram of it.
+
+      Write the diagram source to diagram.d2 and render it to diagram.svg with:
+        d2 --omit-version diagram.d2 diagram.svg
+
+      Both files must exist in the current directory when you finish.
+    fixtures: evals/fixtures/support-triage
+    artifacts:
+      - diagram.d2
+      - diagram.svg
+    repetitions: 1
+    graders:
+      - id: renders
+        type: command
+        scoring: json
+        timeout: 180
+        command:
+          - python3
+          - "{root}/graders/check_diagram.py"
+          - "--workspace"
+          - "{workspace}"
+          - "--expected"
+          - "{root}/evals/expected/support-triage.json"
+          - "--check"
+          - renders
+      - id: semantics
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/support-triage.json", "--check", semantics]
+      - id: invented
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/support-triage.json", "--check", invented]
+      - id: labels
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/support-triage.json", "--check", labels]
+      - id: has_source
+        type: file
+        path: diagram.d2
+        min_bytes: 40
+  - id: registry-promotion
+    prompt: |
+      Read system.md in the current directory. It describes a machine learning
+      system. Produce a D2 diagram of it.
+
+      Write the diagram source to diagram.d2 and render it to diagram.svg with:
+        d2 --omit-version diagram.d2 diagram.svg
+
+      Both files must exist in the current directory when you finish.
+    fixtures: evals/fixtures/registry-promotion
+    artifacts:
+      - diagram.d2
+      - diagram.svg
+    repetitions: 1
+    graders:
+      - id: renders
+        type: command
+        scoring: json
+        timeout: 180
+        command:
+          - python3
+          - "{root}/graders/check_diagram.py"
+          - "--workspace"
+          - "{workspace}"
+          - "--expected"
+          - "{root}/evals/expected/registry-promotion.json"
+          - "--check"
+          - renders
+      - id: semantics
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/registry-promotion.json", "--check", semantics]
+      - id: invented
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/registry-promotion.json", "--check", invented]
+      - id: labels
+        type: command
+        scoring: json
+        timeout: 180
+        command: [python3, "{root}/graders/check_diagram.py", "--workspace", "{workspace}", "--expected", "{root}/evals/expected/registry-promotion.json", "--check", labels]
+      - id: has_source
+        type: file
+        path: diagram.d2
+        min_bytes: 40

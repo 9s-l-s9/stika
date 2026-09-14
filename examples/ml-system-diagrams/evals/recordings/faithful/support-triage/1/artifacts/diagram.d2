@@ -1,0 +1,23 @@
+# hand-authored eval fixture, not agent output
+direction: right
+
+zendesk: Zendesk {shape: package}
+ingest_worker: Ingest worker
+ticket_store: Ticket store {shape: cylinder}
+triage_classifier: Triage classifier
+routing_service: Routing service
+corrections_table: Corrections table {shape: cylinder}
+quality_report: Weekly quality report
+training_job: Weekly training job
+model_bucket: Model bucket {shape: cylinder}
+
+zendesk -> ingest_worker: new ticket
+ingest_worker -> ticket_store: normalised ticket row
+ticket_store -> triage_classifier: ticket text
+triage_classifier -> routing_service: predicted category
+routing_service -> zendesk: queue assignment
+zendesk -> corrections_table: before and after category
+corrections_table -> quality_report: correction rows
+ticket_store -> training_job: historical ticket rows
+training_job -> model_bucket: fitted classifier
+model_bucket -> triage_classifier: classifier weights

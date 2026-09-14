@@ -1,0 +1,1 @@
+Drew the offline feature pipeline and the online serving path as described. diagram.d2 and diagram.svg are in place.

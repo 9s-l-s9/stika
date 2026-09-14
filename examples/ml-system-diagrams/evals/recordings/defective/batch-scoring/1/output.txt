@@ -1,0 +1,1 @@
+Extracted the components and stated flows from system.md, wrote diagram.d2 and rendered diagram.svg.

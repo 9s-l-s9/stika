@@ -1,0 +1,26 @@
+# hand-authored eval fixture, not agent output
+direction: right
+
+adyen: Adyen {shape: package}
+zendesk: Zendesk {shape: package}
+analyst: Fraud analyst {shape: person}
+
+vpc: Our VPC {
+  txn_topic: Transaction topic {shape: queue}
+  feature_service: Feature service
+  scoring_service: Scoring service
+  review_queue: Review queue {shape: cylinder}
+  review_console: Review console
+  decision_store: Decision store {shape: cylinder}
+}
+
+adyen -> vpc.txn_topic: authorisation event
+vpc.txn_topic -> vpc.feature_service: transaction events
+vpc.feature_service -> vpc.scoring_service: computed features
+vpc.scoring_service -> adyen: approve or decline decision
+vpc.scoring_service -> vpc.review_queue: flagged transaction
+vpc.review_queue -> vpc.review_console: queued case
+vpc.review_console -> analyst: case detail
+analyst -> vpc.review_console: fraud verdict
+vpc.review_console -> vpc.decision_store: recorded verdict
+vpc.review_console -> zendesk: customer contact ticket

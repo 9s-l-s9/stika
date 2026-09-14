@@ -1,0 +1,58 @@
+version = 1
+skill_path = "."
+default_harness = "replay-faithful"
+
+[tracking]
+backend = "local"
+
+# Deterministic and offline. Replays the hand-authored diagrams in
+# evals/recordings/ so the graders can be developed and regression-tested
+# without a model. Every replayed run reports metrics.replayed = 1, so a
+# replayed score can never be mistaken for a measurement of an agent.
+[harnesses.replay-faithful]
+command = ["stika-harness-replay", "--recordings", "evals/recordings/faithful", "--strict"]
+model = "replay"
+timeout = 120
+network = false
+guix = false
+
+# The same corpus with one semantic defect planted per case. Useful as a
+# negative control: it must render and must score below the faithful corpus.
+[harnesses.replay-defective]
+command = ["stika-harness-replay", "--recordings", "evals/recordings/defective", "--strict"]
+model = "replay"
+timeout = 120
+network = false
+guix = false
+
+# Protocol smoke test only: echoes the prompt and writes nothing, so every
+# artifact grader scores zero. Never use it as a baseline.
+[harnesses.fixture]
+command = ["stika-harness-fixture"]
+model = "fixture"
+timeout = 600
+network = false
+guix = false
+
+# A real agent. This spends money on your account and needs network access;
+# read src/stika/adapters/claude.py and review these settings before using it.
+# --permission-mode acceptEdits is the least permissive mode that can still
+# write files in the task workspace.
+[harnesses.claude]
+command = ["stika-harness-claude", "--permission-mode", "acceptEdits"]
+model = ""
+timeout = 900
+network = true
+guix = false
+allowed_env = ["HOME", "PATH", "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME"]
+
+# The no-skill control condition: identical task inputs and tools, with the
+# skill removed from the prompt and from discovery. See the adapter's docstring
+# for what this can and cannot guarantee.
+[harnesses.claude-no-skill]
+command = ["stika-harness-claude", "--no-skill", "--permission-mode", "acceptEdits", "--claude-arg", "--disable-slash-commands"]
+model = ""
+timeout = 900
+network = true
+guix = false
+allowed_env = ["HOME", "PATH", "CLAUDE_CONFIG_DIR", "XDG_CONFIG_HOME"]

@@ -1,0 +1,20 @@
+# hand-authored eval fixture, not agent output
+direction: right
+
+event_topic: App event topic {shape: queue}
+feature_pipeline: Feature pipeline
+offline_features: Offline feature table {shape: cylinder}
+online_features: Online feature store {shape: cylinder}
+label_table: Churn label table {shape: cylinder}
+training_job: Weekly training job
+registry: Model registry {shape: cylinder}
+scoring_api: Churn scoring API
+
+event_topic -> feature_pipeline: product usage events
+feature_pipeline -> offline_features: dated feature rows
+feature_pipeline -> online_features: latest feature values
+offline_features -> training_job: training features
+label_table -> training_job: churn labels
+training_job -> registry: fitted model
+registry -> scoring_api: production model version
+online_features -> scoring_api

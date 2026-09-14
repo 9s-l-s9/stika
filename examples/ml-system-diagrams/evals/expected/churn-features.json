@@ -1,0 +1,138 @@
+{
+  "case_id": "churn-features",
+  "description": "Branch and merge: one feature pipeline writes both an offline table and an online store; the training job merges offline features with labels; the scoring API merges the registry model with online features. Forbidden edges cover the lake reaching serving and a direct train-to-serve deploy that bypasses the registry.",
+  "required_nodes": [
+    {
+      "id": "event_topic",
+      "aliases": [
+        "app event topic",
+        "app events",
+        "kafka topic",
+        "usage events"
+      ]
+    },
+    {
+      "id": "feature_pipeline",
+      "aliases": [
+        "spark job",
+        "feature job",
+        "spark structured streaming job"
+      ]
+    },
+    {
+      "id": "offline_features",
+      "aliases": [
+        "offline feature table",
+        "offline features",
+        "delta table",
+        "offline feature store"
+      ]
+    },
+    {
+      "id": "online_features",
+      "aliases": [
+        "online feature store",
+        "online features",
+        "redis",
+        "redis feature store"
+      ]
+    },
+    {
+      "id": "label_table",
+      "aliases": [
+        "churn label table",
+        "churn labels",
+        "label table"
+      ]
+    },
+    {
+      "id": "training_job",
+      "aliases": [
+        "weekly training job",
+        "training",
+        "trainer"
+      ]
+    },
+    {
+      "id": "registry",
+      "aliases": [
+        "model registry",
+        "mlflow",
+        "mlflow registry"
+      ]
+    },
+    {
+      "id": "scoring_api",
+      "aliases": [
+        "churn scoring api",
+        "scoring api",
+        "inference api",
+        "churn api"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "event_topic",
+      "to": "feature_pipeline",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feature_pipeline",
+      "to": "offline_features",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feature_pipeline",
+      "to": "online_features",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "offline_features",
+      "to": "training_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "label_table",
+      "to": "training_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "training_job",
+      "to": "registry",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "registry",
+      "to": "scoring_api",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "online_features",
+      "to": "scoring_api",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "offline_features",
+      "to": "scoring_api",
+      "directed": true
+    },
+    {
+      "from": "training_job",
+      "to": "scoring_api",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 0
+}

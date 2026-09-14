@@ -1,0 +1,121 @@
+{
+  "case_id": "batch-scoring",
+  "description": "Linear nightly batch scoring pipeline: orders database -> extract job -> feature table -> scoring job -> scores table -> dashboard, with the model artifact as the scoring job's second input. Forbidden edges cover a write-back to the operational database and a reversed dashboard read.",
+  "required_nodes": [
+    {
+      "id": "orders_db",
+      "aliases": [
+        "orders database",
+        "orders",
+        "checkout postgres"
+      ]
+    },
+    {
+      "id": "extract_job",
+      "aliases": [
+        "nightly extract job",
+        "extract",
+        "airflow extract"
+      ]
+    },
+    {
+      "id": "feature_table",
+      "aliases": [
+        "customer feature table",
+        "customer features",
+        "analytics customer features"
+      ],
+      "label_regex": "(?i)feature"
+    },
+    {
+      "id": "model_bucket",
+      "aliases": [
+        "model artifact",
+        "model store",
+        "s3 model bucket"
+      ]
+    },
+    {
+      "id": "scoring_job",
+      "aliases": [
+        "batch scoring job",
+        "scoring",
+        "batch scoring"
+      ]
+    },
+    {
+      "id": "scores_table",
+      "aliases": [
+        "propensity scores table",
+        "propensity scores",
+        "scores"
+      ],
+      "label_regex": "(?i)score"
+    },
+    {
+      "id": "dashboard",
+      "aliases": [
+        "marketing dashboard",
+        "metabase dashboard",
+        "metabase"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "orders_db",
+      "to": "extract_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "extract_job",
+      "to": "feature_table",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "feature_table",
+      "to": "scoring_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "model_bucket",
+      "to": "scoring_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "scoring_job",
+      "to": "scores_table",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "scores_table",
+      "to": "dashboard",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "scoring_job",
+      "to": "orders_db",
+      "directed": true
+    },
+    {
+      "from": "dashboard",
+      "to": "scores_table",
+      "directed": true
+    },
+    {
+      "from": "feature_table",
+      "to": "dashboard",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 0
+}

@@ -1,0 +1,220 @@
+{
+  "case_id": "doc-qa-rag",
+  "description": "RAG over policy documents: ingestion chain, vector index, retriever, an external LLM API, and a nightly evaluation loop. Embeddings are self-hosted, so embedder -> LLM API is forbidden, as is any path that skips the retriever. One extra edge is tolerated because the retriever's query to the index may reasonably be drawn as its own arrow.",
+  "required_nodes": [
+    {
+      "id": "sharepoint",
+      "aliases": [
+        "policy documents",
+        "document source",
+        "source documents"
+      ]
+    },
+    {
+      "id": "ingestion_worker",
+      "aliases": [
+        "ingestion worker",
+        "ingest worker",
+        "document ingestion",
+        "ingestion"
+      ]
+    },
+    {
+      "id": "chunker",
+      "aliases": [
+        "chunking job",
+        "splitter",
+        "chunking"
+      ]
+    },
+    {
+      "id": "embedder",
+      "aliases": [
+        "embedding job",
+        "bge large",
+        "embedding worker"
+      ]
+    },
+    {
+      "id": "vector_index",
+      "aliases": [
+        "qdrant",
+        "vector store",
+        "vector database",
+        "qdrant collection"
+      ]
+    },
+    {
+      "id": "chat_ui",
+      "aliases": [
+        "chat ui",
+        "internal web app",
+        "chat app",
+        "web ui"
+      ]
+    },
+    {
+      "id": "answer_service",
+      "aliases": [
+        "answer service",
+        "orchestrator",
+        "rag service",
+        "qa service"
+      ]
+    },
+    {
+      "id": "retriever",
+      "aliases": [
+        "retrieval service",
+        "retriever service",
+        "retrieval"
+      ]
+    },
+    {
+      "id": "llm_api",
+      "aliases": [
+        "anthropic api",
+        "anthropic",
+        "llm api",
+        "claude api"
+      ]
+    },
+    {
+      "id": "trace_store",
+      "aliases": [
+        "trace store",
+        "clickhouse",
+        "traces",
+        "request traces"
+      ]
+    },
+    {
+      "id": "eval_job",
+      "aliases": [
+        "nightly eval job",
+        "eval job",
+        "evaluation job",
+        "nightly evaluation"
+      ]
+    },
+    {
+      "id": "eval_dashboard",
+      "aliases": [
+        "eval dashboard",
+        "grafana",
+        "grafana dashboard",
+        "quality dashboard"
+      ]
+    }
+  ],
+  "required_edges": [
+    {
+      "from": "sharepoint",
+      "to": "ingestion_worker",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "ingestion_worker",
+      "to": "chunker",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "chunker",
+      "to": "embedder",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "embedder",
+      "to": "vector_index",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "chat_ui",
+      "to": "answer_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "answer_service",
+      "to": "retriever",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "vector_index",
+      "to": "retriever",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "retriever",
+      "to": "answer_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "answer_service",
+      "to": "llm_api",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "llm_api",
+      "to": "answer_service",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "answer_service",
+      "to": "chat_ui",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "answer_service",
+      "to": "trace_store",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "trace_store",
+      "to": "eval_job",
+      "directed": true,
+      "required_label": true
+    },
+    {
+      "from": "eval_job",
+      "to": "eval_dashboard",
+      "directed": true,
+      "required_label": true
+    }
+  ],
+  "forbidden_edges": [
+    {
+      "from": "vector_index",
+      "to": "answer_service",
+      "directed": true
+    },
+    {
+      "from": "chat_ui",
+      "to": "llm_api",
+      "directed": true
+    },
+    {
+      "from": "eval_job",
+      "to": "answer_service",
+      "directed": true
+    },
+    {
+      "from": "embedder",
+      "to": "llm_api",
+      "directed": true
+    }
+  ],
+  "allow_extra_nodes": true,
+  "max_extra_edges": 1
+}

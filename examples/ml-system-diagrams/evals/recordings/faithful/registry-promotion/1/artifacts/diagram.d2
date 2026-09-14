@@ -1,0 +1,18 @@
+# hand-authored eval fixture, not agent output
+direction: right
+
+inventory_db: Inventory database {shape: cylinder}
+cdc_topic: CDC topic {shape: queue}
+sink_job: Sink job
+warehouse: Warehouse {shape: cylinder}
+training_job: Nightly training job
+registry: Model registry {shape: cylinder}
+forecast_service: Forecast service
+
+inventory_db -> cdc_topic: row change events
+cdc_topic -> sink_job: change events
+sink_job -> warehouse: hourly inventory snapshots
+warehouse -> training_job: 90 days of snapshots
+training_job -> registry: new model version
+registry -> forecast_service: production model version
+forecast_service -> warehouse: published forecasts
