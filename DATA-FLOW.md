@@ -31,7 +31,7 @@ rather than Python types:
   `usage` carries the universal secondary metrics (`cost`, `tokens` or
   `input_tokens`+`output_tokens`); latency is measured by Stika around the process.
   `workspace` and `artifacts` are present only for cases that declare artifacts.
-- **Scorecard** (JSON, schema v3) and **experiment log row** (TSV) — the outputs
+- **Scorecard** (JSON, schema v4) and **experiment log row** (TSV) — the outputs
   that are committed and read back by `conclude` and `log`.
 - **Retained evidence** (files under `.git/stika/runs/<experiment_id>/`) — the
   artifacts, raw output and `run.json` behind each case-repetition. Local,
@@ -83,7 +83,7 @@ Step by step:
    `crash_rate`, `invalid_rate`). `grader_failed` results are excluded from
    every score denominator.
 10. **compare** — `(Metrics_b, Metrics_c, EvalSuite) → {baseline, candidate, delta, primary}`.
-   `primary.improved` is decided by `direction`.
+   With complete measurements, `direction` determines `primary.improved`. A grader failure leaves quality-score deltas and `primary.improved` null.
 11. **scorecard** — `(comparison, cases, validity, gates, Provenance) → Scorecard`.
    Provenance is a plain mapping assembled by the CLI (hypothesis, refs,
    resolved commits, source digest, env digest, harness, model, timestamp).

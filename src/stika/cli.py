@@ -18,7 +18,7 @@ from . import __version__
 from .channels import ChannelStore, find_skill, install_skill, search_channel
 from .config import init_config, load_config
 from .errors import CommandError, StikaError, ValidationError
-from .evaluation import load_suite, run_experiment, scorecard_json, suite_uses_workspace
+from .evaluation import has_comparable_delta, load_suite, run_experiment, scorecard_json, suite_uses_workspace
 from .experiments import (
     EXPERIMENT_LOG,
     RESULTS,
@@ -438,10 +438,23 @@ def _cmd_hypothesis(args: argparse.Namespace) -> None:
     print(f"Created {branch}\nBaseline: {base_revision}\nHypothesis: {record.statement}\nRecord: {target}")
 
 
+def _format_score(value: float | None, spec: str = "g") -> str:
+    return format(value, spec) if value is not None else "unavailable"
+
+
 def _print_primary(card: dict) -> None:
-    primary = card["primary"]
-    metric = card["primary_metric"]
-    print(f"Primary metric {metric['name']} ({metric['direction']} is better): baseline {primary['baseline']:g}, candidate {primary['candidate']:g}, delta {primary['delta']:+g}")
+    primary = card.get("primary", {})
+    metric = card.get("primary_metric", {})
+    if metric and primary:
+        baseline = primary.get("baseline")
+        candidate = primary.get("candidate")
+        delta = primary.get("delta") if has_comparable_delta(card) else None
+        print(
+            f"Primary metric {metric['name']} ({metric['direction']} is better): "
+            f"baseline {_format_score(baseline)}, "
+            f"candidate {_format_score(candidate)}, "
+            f"delta {_format_score(delta, '+g')}"
+        )
     candidate = card["metrics"]["candidate"]
     print(
         "Secondary (candidate): "

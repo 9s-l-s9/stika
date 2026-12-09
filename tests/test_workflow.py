@@ -35,7 +35,7 @@ def test_hypothesis_evaluate_conclude_workflow(tmp_path: Path, capsys) -> None:
     assert main(["evaluate", "--path", str(repo), "--suite", "smoke"]) == 0
     scorecard_path = next((repo / ".stika" / "scorecards" / "smoke").glob("echo-hypothesis-worktree-*.json"))
     scorecard = json.loads(scorecard_path.read_text())
-    assert scorecard["schema_version"] == 3
+    assert scorecard["schema_version"] == 4
     assert scorecard["primary"]["candidate"] == 1
     assert scorecard["provenance"]["baseline_commit"] == baseline
     assert scorecard["provenance"]["statement"] == "echoing improves echo"

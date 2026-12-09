@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from .errors import ValidationError
-from .evaluation import GateResult, suite_digest
+from .evaluation import GateResult, has_comparable_delta, suite_digest
 from .util import run_command
 
 
@@ -61,6 +61,8 @@ def _metrics(scorecard: Mapping[str, Any], side: str = "candidate") -> Mapping[s
 
 
 def _metric_value(scorecard: Mapping[str, Any], metric: str, side: str = "candidate") -> float | None:
+    if side == "delta" and not has_comparable_delta(scorecard, metric):
+        return None
     source = _metrics(scorecard, side)
     value: Any = source
     for part in metric.split("."):

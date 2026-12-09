@@ -43,7 +43,7 @@ from .workspace import TaskWorkspace, WorkspaceProvider, safe_relative
 Runner = Callable[..., Any]
 Judge = Callable[..., Any]
 
-SCORECARD_SCHEMA_VERSION = 3
+SCORECARD_SCHEMA_VERSION = 4
 COMMAND_GRADER_TYPES = frozenset({"command", "shell"})
 FILE_GRADER_TYPES = frozenset({"file", "artifact"})
 HUMAN_GRADER_TYPES = frozenset({"human", "manual"})
@@ -917,8 +917,8 @@ def primary_value(metrics: Mapping[str, Any], suite: EvalSuite) -> float:
         raise ValidationError(f"Primary metric {suite.primary_metric!r} is missing from the metrics") from exc
 
 
-def _improved(delta: float, direction: str) -> bool | None:
-    if delta == 0:
+def _improved(delta: float | None, direction: str) -> bool | None:
+    if delta is None or delta == 0:
         return None
     return delta > 0 if direction == "higher" else delta < 0
 
@@ -931,7 +931,7 @@ def _public_cases(results: Iterable[CaseResult]) -> list[dict[str, Any]]:
         {
             "case_id": r.case_id,
             "repetition": r.repetition,
-            "scores": dict(sorted(r.scores.items())),
+            "scores": dict(sorted(r.scores.items())) if r.measured else {},
             "status": _PUBLIC_STATUS.get(r.status, r.status),
             "artifacts": {"produced": list(r.produced_artifacts), "missing": list(r.missing_artifacts)},
         }
@@ -951,14 +951,42 @@ def _validity(results: Sequence[CaseResult]) -> dict[str, Any]:
     }
 
 
-def compare_results(baseline: Sequence[CaseResult], candidate: Sequence[CaseResult]) -> dict[str, Any]:
+def has_comparable_delta(scorecard: Mapping[str, Any], metric: str | None = None) -> bool:
+    """Older scorecards may carry numeric score deltas despite a reported grader failure."""
+
+    validity = scorecard.get("validity")
+    return metric in SECONDARY_METRICS or not isinstance(validity, Mapping) or validity.get("complete", True)
+
+
+def compare_results(
+    baseline: Sequence[CaseResult],
+    candidate: Sequence[CaseResult],
+    *,
+    expected_pairs: set[tuple[str, int]] | None = None,
+) -> dict[str, Any]:
+    if expected_pairs is None:
+        expected_pairs = {(r.case_id, r.repetition) for r in baseline}
+    validity = {}
+    for side, results in (("baseline", baseline), ("candidate", candidate)):
+        pairs = {(r.case_id, r.repetition) for r in results}
+        if pairs != expected_pairs or len(results) != len(pairs):
+            raise ValidationError(f"Expected one {side} result for every planned case-repetition")
+        validity[side] = _validity(results)
+    complete = not (validity["baseline"]["invalid"] or validity["candidate"]["invalid"])
     baseline_metrics = aggregate_results(baseline)
     candidate_metrics = aggregate_results(candidate)
-    names = sorted(set(baseline_metrics) | set(candidate_metrics))
+    # Include a grader even if all of its measurements failed on both sides.
+    grader_names = {name for r in baseline for name in r.scores}
+    names = sorted(grader_names | baseline_metrics.keys() | candidate_metrics.keys())
+    deltas: dict[str, float | None] = dict.fromkeys(names)
+    for name in baseline_metrics.keys() & candidate_metrics.keys():
+        if complete or name in SECONDARY_METRICS:
+            deltas[name] = candidate_metrics[name] - baseline_metrics[name]
     return {
+        "validity": {**validity, "complete": complete},
         "baseline": baseline_metrics,
         "candidate": candidate_metrics,
-        "delta": {name: candidate_metrics.get(name, 0.0) - baseline_metrics.get(name, 0.0) for name in names},
+        "delta": deltas,
         "baseline_cases": _public_cases(baseline),
         "candidate_cases": _public_cases(candidate),
     }
@@ -971,7 +999,7 @@ def build_scorecard(
     *,
     provenance: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build a stable, sanitized comparison scorecard (schema v3, no raw outputs).
+    """Build a stable, sanitized comparison scorecard (no raw outputs).
 
     ``provenance`` is a single mapping (hypothesis, branch, statement,
     baseline_ref, candidate_ref, baseline_commit, candidate_commit,
@@ -979,18 +1007,23 @@ def build_scorecard(
     ...); ``None`` values are dropped.
     """
 
-    comparison = compare_results(baseline, candidate)
-    validity = {"baseline": _validity(baseline), "candidate": _validity(candidate)}
+    expected_pairs = {(case.id, rep) for case in suite.cases for rep in range(1, case.repetitions + 1)}
+    comparison = compare_results(baseline, candidate, expected_pairs=expected_pairs)
+    validity = comparison["validity"]
     for side in ("baseline", "candidate"):
         if validity[side]["case_repetitions"] and not validity[side]["measured"]:
             raise ValidationError(
                 f"No {side} case-repetition could be measured: every grader failed. This is a setup "
                 f"failure, not a result — fix the graders and re-run `stika evaluate`."
             )
-    baseline_primary = primary_value(comparison["baseline"], suite)
-    candidate_primary = primary_value(comparison["candidate"], suite)
-    delta = candidate_primary - baseline_primary
-    validity["complete"] = not (validity["baseline"]["invalid"] or validity["candidate"]["invalid"])
+    if validity["complete"]:
+        baseline_primary = primary_value(comparison["baseline"], suite)
+        candidate_primary = primary_value(comparison["candidate"], suite)
+        delta = comparison["delta"][suite.primary_metric]
+    else:
+        baseline_primary = comparison["baseline"].get(suite.primary_metric)
+        candidate_primary = comparison["candidate"].get(suite.primary_metric)
+        delta = None
     card: dict[str, Any] = {
         "schema_version": SCORECARD_SCHEMA_VERSION,
         "suite_id": suite.id,

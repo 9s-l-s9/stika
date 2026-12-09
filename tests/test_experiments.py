@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 
+from stika.cli import _print_primary
 from stika.errors import ValidationError
 from stika.experiments import (
     EXPERIMENT_HEADER,
@@ -17,6 +18,7 @@ from stika.experiments import (
     write_hypothesis,
 )
 from stika.git import create_hypothesis_branch
+from stika.promotion import evaluate_gates
 from stika.util import source_digest
 
 from test_git import git_repo
@@ -64,6 +66,31 @@ def test_write_hypothesis_rejects_multiline_statement(tmp_path: Path) -> None:
     rec = HypothesisRecord("x", "one\ntwo", "stika/demo/x", "main", "abc")
     with pytest.raises(ValidationError, match="single line"):
         write_hypothesis(tmp_path, rec)
+
+
+@pytest.mark.parametrize("saved_delta", [None, 0.5], ids=["unavailable", "legacy-numeric"])
+def test_consumers_withhold_incomplete_score_deltas(saved_delta, capsys):
+    card = {
+        **SCORECARD,
+        "validity": {
+            "complete": False,
+            "candidate": {"case_repetitions": 2, "invalid": 1, "invalid_cases": ["hard"]},
+        },
+        "primary": {**SCORECARD["primary"], "candidate": None, "delta": saved_delta},
+        "metrics": {**SCORECARD["metrics"], "delta": {"has-hello": saved_delta, "invalid_rate": 0.5}},
+    }
+    _print_primary(card)
+    captured = capsys.readouterr()
+    assert "baseline 0.5, candidate unavailable, delta unavailable" in captured.out
+    assert "this comparison is incomplete" in captured.err
+    row = row_from_scorecard(card, "inconclusive", "scorecard.json")
+    assert row.delta == "" and row.candidate == ""
+    quality, failures = evaluate_gates(card, [
+        {"metric": "has-hello", "side": "delta", "minimum": 0},
+        {"metric": "invalid_rate", "side": "delta", "minimum": 0},
+    ])
+    assert not quality.passed and quality.actual is None
+    assert failures.passed and failures.actual == 0.5
 
 
 def test_experiment_log_append_read_format(tmp_path: Path) -> None:

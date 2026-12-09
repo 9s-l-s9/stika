@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from .errors import ValidationError
+from .evaluation import has_comparable_delta
 from .git import current_branch, sanitize_branch_part
 
 HYPOTHESES_DIR = ".stika/hypotheses"
@@ -236,7 +237,7 @@ def format_experiments(rows: list[ExperimentRow] | tuple[ExperimentRow, ...], *,
 
 
 def row_from_scorecard(scorecard: Mapping[str, Any], result: str, scorecard_relpath: str | Path) -> ExperimentRow:
-    """Build a log row from a schema v2 scorecard."""
+    """Build a log row from a scorecard."""
 
     if result not in RESULTS:
         raise ValidationError(f"Experiment result must be one of {', '.join(RESULTS)}: {result!r}")
@@ -254,7 +255,7 @@ def row_from_scorecard(scorecard: Mapping[str, Any], result: str, scorecard_relp
         direction=_clean(primary_metric.get("direction")),
         baseline=_clean(primary.get("baseline")),
         candidate=_clean(primary.get("candidate")),
-        delta=_clean(primary.get("delta")),
+        delta=_clean(primary.get("delta")) if has_comparable_delta(scorecard) else "",
         cost=_clean(candidate.get("cost")),
         tokens=_clean(candidate.get("tokens")),
         latency_seconds=_clean(candidate.get("latency_seconds")),

@@ -46,7 +46,7 @@ def test_load_and_run_suite(tmp_path: Path):
     assert len(results) == 2
     assert results[0].scores == {"has-hello": 1.0}
     card = build_scorecard(suite, results, results)
-    assert card["schema_version"] == 3
+    assert card["schema_version"] == 4
     assert card["metrics"]["candidate"]["overall"] == 1.0
     assert card["primary_metric"] == {"name": "has-hello", "direction": "higher"}
     assert card["primary"] == {"baseline": 1.0, "candidate": 1.0, "delta": 0.0, "improved": None}
@@ -165,6 +165,45 @@ def test_grader_failure_is_invalid_not_a_zero(tmp_path: Path):
     }
     statuses = {c["case_id"]: c["status"] for c in card["cases"]["candidate"]}
     assert statuses == {"measured": "passed", "broken": "invalid"}
+    assert card["primary"] == {"baseline": 1.0, "candidate": 1.0, "delta": None, "improved": None}
+    assert card["metrics"]["delta"]["llm"] is None
+    assert card["metrics"]["delta"]["overall"] is None
+    assert card["cases"]["candidate"][0]["scores"] == {}
+
+
+@pytest.mark.parametrize("easy_grader, candidate_primary", [("quality", 1.0), ("other", None)])
+def test_missing_candidate_measurement_cannot_imply_improvement(tmp_path, easy_grader, candidate_primary):
+    suite = simple_suite(tmp_path, primary_metric="quality", cases=[
+        {"id": "easy", "prompt": "p", "graders": [{"id": easy_grader, "type": "llm_judge"}]},
+        {"id": "hard", "prompt": "p", "graders": [{"id": "quality", "type": "llm_judge"}]},
+    ])
+    card = run_experiment(
+        suite,
+        lambda case: "1" if case.id == "easy" else "0",
+        lambda case: "1" if case.id == "easy" else "unreadable",
+        judge=lambda request: request["output"],
+    )
+    assert card["primary"] == {
+        "baseline": 0.5 if easy_grader == "quality" else 0.0,
+        "candidate": candidate_primary, "delta": None, "improved": None,
+    }
+    assert card["validity"]["complete"] is False
+    assert card["validity"]["candidate"]["invalid_cases"] == ["hard"]
+    deltas = card["metrics"]["delta"]
+    assert deltas["quality"] is None and deltas["overall"] is None
+    assert deltas["invalid_rate"] == 0.5
+    assert [r["scores"] for r in card["cases"]["baseline"]] == [{easy_grader: 1.0}, {"quality": 0.0}]
+    assert [r["scores"] for r in card["cases"]["candidate"]] == [{easy_grader: 1.0}, {}]
+
+
+def test_scorecard_requires_each_planned_repetition(tmp_path):
+    suite = simple_suite(tmp_path)
+    results = evaluate_suite(suite, lambda c: "hello")
+    for candidate in (results[:1], [results[0], results[0]]):
+        with pytest.raises(ValidationError, match="one candidate result"):
+            build_scorecard(suite, results, candidate)
+    with pytest.raises(ValidationError, match="one baseline result"):
+        build_scorecard(suite, results[:1], results[:1])
 
 
 def test_repetitions_and_extra_graders_do_not_reweight_cases(tmp_path: Path):
